@@ -87,7 +87,8 @@ namespace CoopLauncher
             }
             else
             {
-                Row(_install.HasMod, _install.HasMod ? "Co-op mod installed" : "Co-op mod not installed yet");
+                string build = Setup.InstalledMark(_install.Game);
+                Row(_install.HasMod, !_install.HasMod ? "Co-op mod not installed yet" : build == null ? "Co-op mod installed" : "Co-op mod " + build.Replace(" ", ", build "));
                 Row(_install.HasScriptHook, _install.HasScriptHook ? "ScriptHookRDR2 installed" : "ScriptHookRDR2 not installed yet");
                 if (_install.HasDotNetHook) Row(false, "ScriptHookRDRDotNet.asi is in the way");
                 GamePath.Text = _install.Game; GamePath.ToolTip = _install.Game;
@@ -216,16 +217,18 @@ namespace CoopLauncher
             var s = Checked();
             if (s == null) return;
             string port = s.Port.Trim();
-            var plan = Setup.Check(_install, s.Host, port);
+            Busy(true, start ? "Checking" : "Saving");
+            var plan = await Task.Run(() => Setup.Check(_install, s.Host, port));   // asks which mod build the group is on
             if (!start) plan.ScriptHook = plan.Mod = plan.DotNetHook = plan.OldCopy = plan.Firewall = false;   // saving only needs the folder writable
+            string failed = null;
             if (plan.Any)
             {
                 Busy(true);
-                string failed = await RunSetup(plan, port);
-                Busy(false);
-                ShowInstall();
-                if (failed != null) { Say(failed, Brush("Warn"), Alert); return; }
+                failed = await RunSetup(plan, port);
             }
+            Busy(false);
+            ShowInstall();
+            if (failed != null) { Say(failed, Brush("Warn"), Alert); return; }
             try { s.Save(_install.IniPath); Games.Remember(_install.Game); }
             catch (Exception e) { Say("The settings couldn't be saved: " + e.Message, Brush("Warn"), Alert); return; }
             if (!start) Say("Saved. The game reads these settings when it starts.", Brush("Good"), Tick);
@@ -262,11 +265,11 @@ namespace CoopLauncher
             return last == "OK" ? null : last.StartsWith("FAIL: ") ? last.Substring(6) : "The setup stopped before it finished. Press the button to try again.";
         }
 
-        void Busy(bool busy)
+        void Busy(bool busy, string doing = "Setting up")
         {
             _busy = busy;
             Go.IsEnabled = Second.IsEnabled = ChangeGame.IsEnabled = !busy;
-            if (busy) GoText.Text = "Setting up";
+            if (busy) GoText.Text = doing;
         }
 
         void Start(bool coop)

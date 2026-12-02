@@ -54,7 +54,8 @@ namespace CoopLauncher
         public Dictionary<string, string> ToCoop()
         {
             string port = Port.Trim(), password = Password.Trim();
-            var d = new Dictionary<string, string> { { "Name", Name.Trim() }, { "Port", port }, { "Password", password } };
+            // UpdateCheck=No: the mod's own updater would put the official build back over the group's (Setup.cs keeps it current instead).
+            var d = new Dictionary<string, string> { { "Name", Name.Trim() }, { "Port", port }, { "Password", password }, { "UpdateCheck", "No" } };
             if (Host)
             {
                 d["RunServer"] = "Yes"; d["Server"] = "127.0.0.1"; d["HostPassword"] = password; d["HostPort"] = port;

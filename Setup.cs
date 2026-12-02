@@ -1,7 +1,6 @@
 // Everything the game folder needs before co-op can run, done by the launcher itself so the player
 // isn't sent off to do it: ScriptHookRDR2 (the one file the mod's own installer was tested with,
-// checked by its SHA-256), the co-op mod (the newest release's zip, checked against the mod's release
-// key exactly as the mod's own updater does), ScriptHookRDRDotNet.asi out of the way, the scripts
+// checked by its SHA-256), the co-op mod (this group's own build: see ModBuild below), ScriptHookRDRDotNet.asi out of the way, the scripts
 // folder made writable for the player, and for a host the Windows Firewall rule. The steps follow
 // tools/WinSetup/RDR2CoopSetup.cs and src/Mod/Updater.cs.
 // A game under Program Files can't be written to without administrator rights: then the launcher
@@ -25,11 +24,16 @@ namespace CoopLauncher
     sealed class Plan
     {
         public bool ScriptHook, Mod, DotNetHook, OldCopy, Rights, Firewall;
+        /// <summary>With Mod: only the mod's own dll is behind (the loader and runtime under it are the right ones).</summary>
+        public bool LightMod;
+        /// <summary>The mod's folder (RDR2Coop\) can't be written to as this user.</summary>
+        public bool ModFolderLocked;
         /// <summary>The game folder itself can't be written to as this user.</summary>
         public bool Locked;
         public bool Files => ScriptHook || Mod || DotNetHook || OldCopy;
         public bool Any => Files || Rights || Firewall;
-        public bool NeedsAdmin => Rights || Firewall || (Files && Locked);
+        bool WholeFolder => ScriptHook || DotNetHook || OldCopy || (Mod && !LightMod);
+        public bool NeedsAdmin => Rights || Firewall || (WholeFolder && Locked) || (Mod && LightMod && ModFolderLocked);
     }
 
     static class Setup
@@ -37,20 +41,60 @@ namespace CoopLauncher
         const string ShrUrl = "https://www.dev-c.com/files/ScriptHookRDR2_1.0.1491.17.zip";
         const string ShrPage = "https://www.dev-c.com/rdr2/scripthookrdr2/";
         const string ShrSha256 = "a3be69dcd33e6cffe316d7c17ee5c4f7fcedf0c7b7fa8cf68177398e6594c39f";   // runs inside the game: only the tested file
-        const string Releases = "https://github.com/BigCheeseThe3st/rdr2-coop/releases";
+        const string Releases = "https://github.com/BigCheeseThe3st/rdr2-coop/releases";   // the mod's official releases
+        const string Custom = "https://github.com/GuyWithPaper/rdr2-coop-launcher/releases/download/mod";   // this group's build of the mod
+        const string MarkFile = "custom-build.txt";   // in RDR2Coop\: which build the launcher put there
         const string FirewallRule = "RDR2 Co-op server";
         const string Top = "RDR2-Coop/";   // the top folder in the mod's zip
         const int MaxZip = 120 << 20;
+
+        // ---------------------------------------------------------------- which mod
+
+        /// <summary>The co-op mod this launcher installs: the group's own build of RDR2Coop.dll (release-mod.ps1 publishes it
+        /// with mod.txt: the official release it sits on, the build's name, the dll's SHA-256). The loader, the .NET runtime
+        /// and the rest come from that official release's zip, checked against the mod's release key as the mod's own
+        /// updater does; the group's dll then replaces the official one. Everyone in a session needs the same build, so
+        /// every launcher moves its game to the published one before it starts the game.</summary>
+        public sealed class ModBuild
+        {
+            public string Base, Id, Sha;
+            public string Mark => Base + " " + Id;
+        }
+
+        static ModBuild _wanted;
+
+        public static ModBuild Wanted()
+        {
+            if (_wanted != null) return _wanted;
+            var lines = Encoding.UTF8.GetString(Get(Custom + "/mod.txt", 4096, null, null)).Replace("\r", "").Split('\n').Select(l => l.Trim()).ToArray();
+            bool Plain(string s) => s.Length > 0 && s.Length <= 40 && s.All(c => char.IsLetterOrDigit(c) || c == '.' || c == '-');   // they go into addresses and a file
+            if (lines.Length < 3 || !Plain(lines[0]) || !Plain(lines[1]) || lines[2].Length != 64 || !lines[2].All(Uri.IsHexDigit))
+                throw new Exception("The co-op mod's build list couldn't be read. Try again in a minute.");
+            return _wanted = new ModBuild { Base = lines[0], Id = lines[1], Sha = lines[2].ToLowerInvariant() };
+        }
+
+        /// <summary>The build the launcher last installed in this game ("base id"), or null: none, or a mod put there by other means.</summary>
+        public static string InstalledMark(string game)
+        {
+            try { string f = Path.Combine(game, "RDR2Coop", MarkFile); return File.Exists(f) ? File.ReadAllText(f).Trim() : null; }
+            catch (Exception) { return null; }
+        }
 
         // ---------------------------------------------------------------- what's needed
 
         public static Plan Check(Install i, bool hosting, string port)
         {
-            string scripts = Path.Combine(i.Game, "scripts");
+            string scripts = Path.Combine(i.Game, "scripts"), folder = Path.Combine(i.Game, "RDR2Coop");
+            ModBuild want = null;
+            try { want = Wanted(); } catch (Exception) { }   // no internet: a game that has the mod plays with what it has
+            string have = InstalledMark(i.Game);
+            bool mod = !i.HasMod || (want != null && have != want.Mark);
             return new Plan
             {
                 ScriptHook = !i.HasScriptHook,
-                Mod = !i.HasMod,
+                Mod = mod,
+                LightMod = mod && i.HasMod && want != null && have != null && have.StartsWith(want.Base + " "),
+                ModFolderLocked = Directory.Exists(folder) && !CanWrite(folder),
                 DotNetHook = i.HasDotNetHook,
                 OldCopy = File.Exists(Path.Combine(scripts, "RDR2Coop.dll")),
                 Locked = !CanWrite(i.Game),
@@ -82,7 +126,7 @@ namespace CoopLauncher
             if (plan.Files && GameRunning()) throw new Exception("Close the game first: its files can't be changed while it runs.");
             string scripts = Path.Combine(i.Game, "scripts");
             if (plan.ScriptHook) InstallScriptHook(i.Game, say);
-            if (plan.Mod) InstallMod(i.Game, say);
+            if (plan.Mod) InstallMod(i.Game, plan.LightMod, say);
             Directory.CreateDirectory(scripts);
             if (plan.OldCopy) File.Delete(Path.Combine(scripts, "RDR2Coop.dll"));   // the ScriptHookRDR2DotNet build: two copies would both join and fight
             if (plan.DotNetHook)
@@ -128,18 +172,28 @@ namespace CoopLauncher
                     (z.GetEntry(name) ?? throw new Exception("ScriptHookRDR2's zip has no " + name)).ExtractToFile(Path.Combine(game, Path.GetFileName(name)), true);
         }
 
-        static void InstallMod(string game, Action<string> say)
+        // light: the official release under the build is already there, only the group's dll is fetched.
+        static void InstallMod(string game, bool light, Action<string> say)
         {
-            say("Looking up the newest co-op mod");
-            string latest = Encoding.UTF8.GetString(Get(Releases + "/latest/download/latest.txt", 1 << 16, null, null));
-            if (!UpdateCheck.Parse(latest, out string v, out _, out _)) throw new Exception("The mod's release page couldn't be read. Try again in a minute.");
-            string url = Releases + "/download/v" + v + "/RDR2-Coop-" + v + ".zip";
-            byte[] sig = Get(url + ".sig", 4096, null, null);
-            byte[] zip = Get(url, MaxZip, done => say("Downloading co-op mod " + v + Size(done)), null);
-            if (!UpdateCheck.Verify(zip, sig, UpdateCheck.ReleaseKey))
-                throw new Exception("The co-op mod download isn't signed with the mod's release key, so it wasn't installed.");
-            say("Installing co-op mod " + v);
-            UnpackMod(zip, game);
+            say("Looking up the co-op mod");
+            var want = Wanted();
+            if (!light)
+            {
+                string v = want.Base, url = Releases + "/download/v" + v + "/RDR2-Coop-" + v + ".zip";
+                byte[] sig = Get(url + ".sig", 4096, null, null);
+                byte[] zip = Get(url, MaxZip, done => say("Downloading co-op mod " + v + Size(done)), null);
+                if (!UpdateCheck.Verify(zip, sig, UpdateCheck.ReleaseKey))
+                    throw new Exception("The co-op mod download isn't signed with the mod's release key, so it wasn't installed.");
+                say("Installing co-op mod " + v);
+                UnpackMod(zip, game);
+            }
+            byte[] dll = Get(Custom + "/RDR2Coop.dll", 20 << 20, done => say("Downloading your group's co-op build " + want.Id), null);
+            if (Sha256(dll) != want.Sha) throw new Exception("The co-op build download doesn't match its checksum, so it wasn't installed. Try again in a minute.");
+            say("Installing your group's co-op build " + want.Id);
+            string folder = Path.Combine(game, "RDR2Coop"), to = Path.Combine(folder, "RDR2Coop.dll");
+            File.WriteAllBytes(to + ".new", dll);
+            if (File.Exists(to)) File.Replace(to + ".new", to, null); else File.Move(to + ".new", to);
+            File.WriteAllText(Path.Combine(folder, MarkFile), want.Mark);
         }
 
         /// <summary>The mod's zip into the game folder: RDR2Coop\ (cleared first, its backup\ kept), RDR2Coop.asi last so the
@@ -212,6 +266,7 @@ namespace CoopLauncher
             var steps = new List<string>();
             if (plan.ScriptHook) steps.Add("hook");
             if (plan.Mod) steps.Add("mod");
+            if (plan.LightMod) steps.Add("light");
             if (plan.DotNetHook) steps.Add("dotnet");
             if (plan.OldCopy) steps.Add("old");
             if (plan.Rights) steps.Add("rights");
@@ -233,7 +288,7 @@ namespace CoopLauncher
             try
             {
                 var steps = a[2].Split(',');
-                var plan = new Plan { ScriptHook = steps.Contains("hook"), Mod = steps.Contains("mod"), DotNetHook = steps.Contains("dotnet"),
+                var plan = new Plan { ScriptHook = steps.Contains("hook"), Mod = steps.Contains("mod"), LightMod = steps.Contains("light"), DotNetHook = steps.Contains("dotnet"),
                                       OldCopy = steps.Contains("old"), Rights = steps.Contains("rights"), Firewall = steps.Contains("firewall") };
                 Run(new Install(a[1]), plan, a[3], a[4], Say);
                 Say("OK");
