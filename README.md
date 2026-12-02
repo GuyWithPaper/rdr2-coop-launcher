@@ -20,7 +20,7 @@ It asks you only for what it can't know: your name, the password, and a host's a
 
 ## Updates
 
-Every time the launcher opens it checks this project's newest release and, when that is newer, replaces itself with it (`Updater.cs`). To publish a version: raise `<Version>` in `Launcher.csproj`, commit, and run `.elease.ps1` (needs the GitHub CLI). The download is trusted because it comes from this project's GitHub releases over HTTPS; the SHA-256 in `latest.txt` only catches a damaged download.
+Every time the launcher opens it checks this project's newest release and, when that is newer, replaces itself with it (`Updater.cs`). To publish a version: raise `<Version>` in `Launcher.csproj`, commit, and run `.\release.ps1` (needs the GitHub CLI). The download is trusted because it comes from this project's GitHub releases over HTTPS; the SHA-256 in `latest.txt` only catches a damaged download.
 
 ## Build
 
