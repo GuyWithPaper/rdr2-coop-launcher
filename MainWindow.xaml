@@ -1,0 +1,417 @@
+<Window x:Class="CoopLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="RDR2 Co-op" Width="920" Height="620" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        WindowStyle="None" Background="{DynamicResource Deep}" Foreground="{DynamicResource Bone}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Ideal"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36" CornerRadius="12" GlassFrameThickness="0" ResizeBorderThickness="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- The mod's dusk: the palette of art/make_logo.py. One accent (the sun) for the one action. -->
+        <SolidColorBrush x:Key="Deep" Color="#120703"/>
+        <SolidColorBrush x:Key="Surface" Color="#22150F"/>
+        <SolidColorBrush x:Key="SurfaceHover" Color="#2C1C15"/>
+        <SolidColorBrush x:Key="Line" Color="#4A3024"/>
+        <SolidColorBrush x:Key="LineStrong" Color="#6B4634"/>
+        <SolidColorBrush x:Key="Bone" Color="#EEE4D0"/>
+        <SolidColorBrush x:Key="Muted" Color="#C2AD96"/>
+        <SolidColorBrush x:Key="Sun" Color="#ECAA5C"/>
+        <SolidColorBrush x:Key="SunHover" Color="#F4BE7C"/>
+        <SolidColorBrush x:Key="OnSun" Color="#1E0F08"/>
+        <SolidColorBrush x:Key="Good" Color="#B5CC96"/>
+        <SolidColorBrush x:Key="Warn" Color="#F59A73"/>
+        <SolidColorBrush x:Key="Close" Color="#B21C16"/>
+        <FontFamily x:Key="Display">pack://application:,,,/Assets/#Oswald SemiBold</FontFamily>
+        <!-- The icon set (Assets/icons/*.svg, 24 x 24, 1.5 outline), as geometries. -->
+        <Geometry x:Key="IconCheck">M4 12.5 9.2 17.5 20 6.5</Geometry>
+        <Geometry x:Key="IconClose">M5 5 19 19M19 5 5 19</Geometry>
+        <Geometry x:Key="IconMinimise">M4 12h16</Geometry>
+        <Geometry x:Key="IconDownload">M12 3.5v11M7.8 10.5 12 14.7l4.2-4.2M4 16.5v2.2A1.3 1.3 0 0 0 5.3 20h13.4a1.3 1.3 0 0 0 1.3-1.3v-2.2</Geometry>
+        <Geometry x:Key="IconEye">M2.5 12s3.4-6.2 9.5-6.2 9.5 6.2 9.5 6.2-3.4 6.2-9.5 6.2S2.5 12 2.5 12ZM9.3 12a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0-5.4 0Z</Geometry>
+        <Geometry x:Key="IconEyeOff">M3 3 21 21M9.9 5.9A9.8 9.8 0 0 1 12 5.7c6.1 0 9.5 6.3 9.5 6.3a16 16 0 0 1-3 3.7M6.2 6.9C3.8 8.5 2.5 12 2.5 12s3.4 6.3 9.5 6.3c1.1 0 2.1-.2 3-.6M10.2 10.2a2.6 2.6 0 0 0 3.6 3.6</Geometry>
+        <Geometry x:Key="IconFolder">M3.2 6.2A1.7 1.7 0 0 1 4.9 4.5h5l2 2h7.2a1.7 1.7 0 0 1 1.7 1.7v9.6a1.7 1.7 0 0 1-1.7 1.7H4.9a1.7 1.7 0 0 1-1.7-1.7Z</Geometry>
+        <Geometry x:Key="IconFolderOpen">M2.8 8.2V6.4a1.7 1.7 0 0 1 1.7-1.7h5l2 2h7.6a1.7 1.7 0 0 1 1.7 1.7M3.1 10.1 19.8 10a1.3 1.3 0 0 1 1.2 1.8l-3 6.1a1.8 1.8 0 0 1-1.6 1H4.2a1.8 1.8 0 0 1-1.7-2.3Z</Geometry>
+        <Geometry x:Key="IconPlay">M7 4.2a1 1 0 0 0-1.5.9v13.8a1 1 0 0 0 1.5.9l11-6.9a1 1 0 0 0 0-1.8Z</Geometry>
+        <Geometry x:Key="IconWarning">M10.3 3.9 2.8 17.1A2 2 0 0 0 4.5 20h15a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0ZM12 8v5.2M12 16.8h.01</Geometry>
+        <Style x:Key="Icon" TargetType="ContentControl">
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Viewbox>
+                            <Canvas Width="24" Height="24">
+                                <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                            </Canvas>
+                        </Viewbox>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Ring">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Rectangle Margin="-3" RadiusX="10" RadiusY="10" Stroke="{StaticResource Sun}" StrokeThickness="2"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+
+        <ControlTemplate x:Key="FieldTemplate" TargetType="Control">
+            <Border x:Name="edge" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="edge" Property="BorderBrush" Value="{StaticResource LineStrong}"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter TargetName="edge" Property="BorderBrush" Value="{StaticResource Sun}"/>
+                    <Setter TargetName="edge" Property="Background" Value="{StaticResource SurfaceHover}"/>
+                </Trigger>
+                <Trigger Property="Tag" Value="error">
+                    <Setter TargetName="edge" Property="BorderBrush" Value="{StaticResource Warn}"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+        <Style x:Key="Field" TargetType="Control">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="7,0"/>
+            <Setter Property="Foreground" Value="{StaticResource Bone}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template" Value="{StaticResource FieldTemplate}"/>
+        </Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource Field}">
+            <Setter Property="CaretBrush" Value="{StaticResource Sun}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource Sun}"/>
+        </Style>
+        <Style TargetType="PasswordBox" BasedOn="{StaticResource Field}">
+            <Setter Property="CaretBrush" Value="{StaticResource Sun}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource Sun}"/>
+        </Style>
+
+        <!-- Every button answers a press: it gives a little (scale 0.97), and comes back. -->
+        <Style x:Key="Pressable" TargetType="ButtonBase">
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="RenderTransform">
+                <Setter.Value><ScaleTransform/></Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsPressed" Value="True">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="0.97" Duration="0:0:0.09"/>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="0.97" Duration="0:0:0.09"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="0:0:0.14"/>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="0:0:0.14"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource Pressable}">
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="Foreground" Value="{StaticResource OnSun}"/>
+            <Setter Property="FontFamily" Value="{StaticResource Display}"/>
+            <Setter Property="FontSize" Value="19"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="fill" Background="{StaticResource Sun}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="fill" Property="Background" Value="{StaticResource SunHover}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Quiet" TargetType="Button" BasedOn="{StaticResource Pressable}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Foreground" Value="{StaticResource Bone}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="fill" Background="Transparent" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="fill" Property="Background" Value="{StaticResource SurfaceHover}"/>
+                                <Setter TargetName="fill" Property="BorderBrush" Value="{StaticResource LineStrong}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- A quiet button over the art: no edge until the pointer is on it. -->
+        <Style x:Key="Ghost" TargetType="Button" BasedOn="{StaticResource Pressable}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Foreground" Value="{StaticResource Bone}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="fill" Background="#26EEE4D0" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="fill" Property="Background" Value="#40EEE4D0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Caption" TargetType="Button">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="fill" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="fill" Property="Background" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Bone}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Host or Join: two halves of one control; the lit half slides (MainWindow.xaml.cs). -->
+        <Style x:Key="Half" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="FontFamily" Value="{StaticResource Display}"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource Bone}"/>
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource OnSun}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="Switch" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource Bone}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Border x:Name="track" Width="36" Height="20" CornerRadius="10" Background="{StaticResource Surface}" BorderBrush="{StaticResource LineStrong}" BorderThickness="1">
+                                <Ellipse x:Name="knob" Width="12" Height="12" Fill="{StaticResource Muted}" HorizontalAlignment="Left" Margin="3,0,0,0">
+                                    <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+                                </Ellipse>
+                            </Border>
+                            <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="track" Property="Background" Value="{StaticResource Sun}"/>
+                                <Setter TargetName="track" Property="BorderBrush" Value="{StaticResource Sun}"/>
+                                <Setter TargetName="knob" Property="Fill" Value="{StaticResource OnSun}"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard><DoubleAnimation Storyboard.TargetName="knob" Storyboard.TargetProperty="RenderTransform.X" To="16" Duration="0:0:0.14" DecelerationRatio="0.9"/></Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard><DoubleAnimation Storyboard.TargetName="knob" Storyboard.TargetProperty="RenderTransform.X" To="0" Duration="0:0:0.14" DecelerationRatio="0.9"/></Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="Root" Background="{StaticResource Deep}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="360"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left: the mod's own dusk, and under it what's in the game folder. -->
+        <Grid>
+            <Image Source="Assets/panel.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <StackPanel VerticalAlignment="Bottom" Margin="28,0,28,26">
+                <StackPanel x:Name="StatusRows"/>
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="GamePath" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+                    <Button x:Name="OpenFolder" Grid.Column="1" Style="{StaticResource Ghost}" Width="32" Padding="0" Margin="0,0,6,0" ToolTip="Open the game folder"
+                            AutomationProperties.Name="Open the game folder" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource IconFolderOpen}"/>
+                    </Button>
+                    <Button x:Name="ChangeGame" Grid.Column="2" Style="{StaticResource Ghost}" Content="Change" FontSize="13"/>
+                </Grid>
+            </StackPanel>
+        </Grid>
+
+        <!-- Right: who you are, host or join, and Play. -->
+        <Grid Grid.Column="1">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button x:Name="Minimise" Style="{StaticResource Caption}" Tag="{StaticResource SurfaceHover}" AutomationProperties.Name="Minimise"><ContentControl Style="{StaticResource Icon}" Width="14" Height="14" Tag="{StaticResource IconMinimise}"/></Button>
+                <Button x:Name="CloseWindow" Style="{StaticResource Caption}" Tag="{StaticResource Close}" AutomationProperties.Name="Close"><ContentControl Style="{StaticResource Icon}" Width="14" Height="14" Tag="{StaticResource IconClose}"/></Button>
+            </StackPanel>
+
+            <StackPanel Margin="40,44,40,0" VerticalAlignment="Top">
+                <TextBlock Text="Your session" FontFamily="{StaticResource Display}" FontSize="30"/>
+                <TextBlock Text="Saved to the game's co-op settings when you press Play." Foreground="{StaticResource Muted}" FontSize="13" Margin="0,4,0,24"/>
+
+                <TextBlock x:Name="NameLabel" Text="Your name" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="PlayerName" MaxLength="32" Width="250" HorizontalAlignment="Left" AutomationProperties.LabeledBy="{Binding ElementName=NameLabel}"/>
+
+                <Border Height="42" CornerRadius="10" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" Margin="0,22,0,18" Padding="3">
+                    <Grid x:Name="Mode">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="ModeThumb" Background="{StaticResource Sun}" CornerRadius="7">
+                            <Border.RenderTransform><TranslateTransform x:Name="ModeSlide"/></Border.RenderTransform>
+                        </Border>
+                        <RadioButton x:Name="HostMode" GroupName="mode" Style="{StaticResource Half}" Content="Host my story"/>
+                        <RadioButton x:Name="JoinMode" GroupName="mode" Grid.Column="1" Style="{StaticResource Half}" Content="Join a friend"/>
+                    </Grid>
+                </Border>
+
+                <Grid Height="100">
+                    <StackPanel x:Name="JoinPanel">
+                        <StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
+                        <TextBlock x:Name="ServerLabel" Text="Host's address" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="Server" MaxLength="64" AutomationProperties.LabeledBy="{Binding ElementName=ServerLabel}"/>
+                        <TextBlock Text="The numbers your host sends you, like 86.12.34.56." Foreground="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"/>
+                    </StackPanel>
+                    <StackPanel x:Name="HostPanel">
+                        <StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
+                        <TextBlock x:Name="RoomLabel" Text="Game name (optional)" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="Room" MaxLength="30" AutomationProperties.LabeledBy="{Binding ElementName=RoomLabel}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <CheckBox x:Name="Upnp" Style="{StaticResource Switch}" Content="Open the port on my router" Margin="0,0,24,0"/>
+                            <CheckBox x:Name="Public" Style="{StaticResource Switch}" Content="List it online"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="104"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Name="PasswordLabel" Text="Password" Style="{StaticResource FieldLabel}"/>
+                        <Grid>
+                            <PasswordBox x:Name="Secret" MaxLength="64" Padding="7,0,38,0" AutomationProperties.LabeledBy="{Binding ElementName=PasswordLabel}"/>
+                            <TextBox x:Name="SecretShown" MaxLength="64" Padding="7,0,38,0" Visibility="Collapsed" AutomationProperties.LabeledBy="{Binding ElementName=PasswordLabel}"/>
+                            <Button x:Name="Reveal" Style="{StaticResource Pressable}" Width="30" Height="30" HorizontalAlignment="Right" Margin="0,0,4,0"
+                                    Foreground="{StaticResource Muted}" ToolTip="Show the password" AutomationProperties.Name="Show the password">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="Transparent" CornerRadius="6"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <ContentControl x:Name="RevealGlyph" Style="{StaticResource Icon}" Tag="{StaticResource IconEye}"/>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock x:Name="PortLabel" Text="Port" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="Port" MaxLength="5" AutomationProperties.LabeledBy="{Binding ElementName=PortLabel}"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <StackPanel VerticalAlignment="Bottom" Margin="40,0,40,34">
+                <StackPanel Orientation="Horizontal" Height="40" Margin="0,0,0,8">
+                    <ContentControl x:Name="NoteGlyph" Style="{StaticResource Icon}" Margin="0,0,8,0" Visibility="Collapsed"/>
+                    <TextBlock x:Name="Note" Width="450" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="13" LineHeight="18" Foreground="{StaticResource Muted}"/>
+                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="220"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="Go" Style="{StaticResource Primary}" IsDefault="True">
+                        <StackPanel Orientation="Horizontal">
+                            <ContentControl x:Name="GoGlyph" Style="{StaticResource Icon}" Width="20" Height="20" Margin="0,1,10,0"/>
+                            <TextBlock x:Name="GoText"/>
+                        </StackPanel>
+                    </Button>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="Second" Style="{StaticResource Quiet}" Margin="0,0,8,0"/>
+                        <Button x:Name="OpenLog" Style="{StaticResource Quiet}" Content="Open log"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

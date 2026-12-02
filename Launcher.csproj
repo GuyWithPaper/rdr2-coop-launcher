@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The co-op launcher: a .NET Framework 4.8 window (WPF; built into Windows 10/11, nothing to install).
+       python make_art.py   (only after changing Assets/icon.png: remakes Assets/app.ico)
+       dotnet build -c Release  ->  bin/Release/net48/RDR2CoopLauncher.exe -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>RDR2CoopLauncher</AssemblyName>
+    <RootNamespace>CoopLauncher</RootNamespace>
+    <StartupObject>CoopLauncher.Program</StartupObject>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <LangVersion>7.3</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs;vendor/*.cs" />
+    <Resource Include="Assets\panel.png;Assets\app.ico;Assets\*.ttf" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+</Project>
