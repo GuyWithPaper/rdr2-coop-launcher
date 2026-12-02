@@ -12,7 +12,12 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <LangVersion>7.3</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- The launcher's version: release.ps1 publishes it, Updater.cs compares it with the newest release. -->
+    <Version>1.1.0</Version>
+    <Product>RDR2 Co-op Launcher</Product>
+    <AssemblyTitle>RDR2 Co-op Launcher</AssemblyTitle>
+    <Company>RDR2 Co-op Launcher</Company>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <DebugType>none</DebugType>
   </PropertyGroup>

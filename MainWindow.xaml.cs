@@ -27,6 +27,7 @@ namespace CoopLauncher
         Next _next;
         bool _shown;   // the password in plain text
         bool _busy;    // setting the game folder up: one thing at a time
+        bool _touched; // the player has clicked or typed: no restarting under their hands
         /// <summary>No movement: Windows' "show animations" is off, or the window is only being drawn to a picture.</summary>
         bool _still = !SystemParameters.ClientAreaAnimation;
 
@@ -47,6 +48,9 @@ namespace CoopLauncher
                 box.TextChanged += (s, e) => ((Control)s).Tag = null;   // typing clears the field's error mark
             Secret.PasswordChanged += (s, e) => Secret.Tag = null;
             Loaded += (s, e) => ShowMode(false);   // the slide needs the control's real width
+            PreviewMouseDown += (s, e) => _touched = true;
+            PreviewKeyDown += (s, e) => _touched = true;
+            Title = "RDR2 Co-op " + Updater.Current;
 
             var games = Games.Find();
             Pick(games.Count > 0 ? games[0] : null);
@@ -165,6 +169,25 @@ namespace CoopLauncher
             RevealGlyph.Tag = FindResource(shown ? EyeOff : Eye);
             Reveal.ToolTip = shown ? "Hide the password" : "Show the password";
             System.Windows.Automation.AutomationProperties.SetName(Reveal, (string)Reveal.ToolTip);
+        }
+
+        // ---------------------------------------------------------------- the launcher's own updates
+
+        /// <summary>Every start: the newest release replaces this exe when it is newer (Updater.cs). The new one opens at
+        /// once if the player hasn't touched anything yet, else it waits for the next start. Failures only go unsaid:
+        /// the launcher works as it is.</summary>
+        public async void UpdateSelf()
+        {
+            Updater.CleanUp();
+            string version;
+            try { version = await Task.Run(() => Updater.Update()); }
+            catch (Exception) { return; }
+            if (version == null) return;
+            if (!_touched && !_busy)
+            {
+                try { Updater.Restart(); Close(); return; } catch (Exception) { }
+            }
+            Say("The launcher updated itself to " + version + ". You'll get it the next time you open it.", Brush("Good"), Tick);
         }
 
         // ---------------------------------------------------------------- set up, save and play
@@ -308,10 +331,16 @@ namespace CoopLauncher
         static int Main(string[] args)
         {
             if (args.Length == 6 && args[0] == "--setup") return Setup.Elevated(args);   // the copy started with administrator rights (Setup.StartElevated)
+            if (args.Length == 1 && args[0] == "--update-only")   // update and leave, no window: 0 = updated, 1 = nothing newer, 2 = failed
+            {
+                Updater.CleanUp();
+                try { return Updater.Update() != null ? 0 : 1; } catch (Exception) { return 2; }
+            }
             if (args.Length == 3 && args[0] == "--unpack-test") { Setup.UnpackMod(File.ReadAllBytes(args[1]), args[2]); return 0; }   // the mod's zip into a folder, for tests
             var app = new Application();
             var window = new MainWindow();
             if (args.Length >= 2 && args[0] == "--shot") { window.Shot(args[1], args.Length > 2 ? args[2] : "join"); return 0; }
+            window.UpdateSelf();
             return app.Run(window);
         }
     }
