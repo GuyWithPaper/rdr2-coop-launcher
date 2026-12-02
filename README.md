@@ -18,6 +18,7 @@ Download `RDR2CoopLauncherSetup.exe` from the [newest release](https://github.co
 - Asks Windows for permission once when the game is under Program Files, and gives your account write access to the game's `scripts` and `RDR2Coop` folders so settings can be saved.
 - Adds the Windows Firewall rule for the game's port when you host.
 - When you join with no address typed, fills in a co-op game found on your home network.
+- Answers the mod's "send your logs to the developer?" question with No, so it never appears in game (the co-op menu can still switch log sending on).
 - Writes the same `[Coop]` settings in `scripts\RDR2Coop.ini` that the mod's in-game F10 menu writes, then starts the game.
 
 It asks you only for what it can't know: your name, the password, and a host's address.

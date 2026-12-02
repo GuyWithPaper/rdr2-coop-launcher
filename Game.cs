@@ -68,6 +68,10 @@ namespace CoopLauncher
         {
             Directory.CreateDirectory(Path.GetDirectoryName(iniPath));
             Ini.SetCoop(iniPath, ToCoop());
+            // The released mod asks in game whether to send its logs to its developer when this is empty: answered No
+            // here, so the question never comes up. A Yes or No already there (the co-op menu's switch) is kept.
+            if (Ini.Load(iniPath).Get("Testing", "SendLogs", "").Trim().Length == 0)
+                Ini.Set(iniPath, "Testing", new Dictionary<string, string> { { "SendLogs", "No" } });
         }
     }
 
