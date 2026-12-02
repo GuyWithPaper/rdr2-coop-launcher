@@ -34,7 +34,8 @@ namespace CoopLauncher
         /// <summary>The exe an earlier update left behind.</summary>
         public static void CleanUp()
         {
-            try { File.Delete(Exe + ".old"); File.Delete(Exe + ".new"); } catch (Exception) { }
+            Installed.ClearAside(Exe);
+            try { File.Delete(Exe + ".new"); } catch (Exception) { }
         }
 
         /// <summary>Installs the newest release over this exe when it is newer. Returns its version, or null when
@@ -55,10 +56,9 @@ namespace CoopLauncher
 
             string mine = Exe;
             File.WriteAllBytes(mine + ".new", exe);
-            File.Delete(mine + ".old");
-            File.Move(mine, mine + ".old");
+            string aside = Installed.SetAside(mine);
             try { File.Move(mine + ".new", mine); }
-            catch (Exception) { File.Move(mine + ".old", mine); throw; }   // back as it was
+            catch (Exception) { File.Move(aside, mine); throw; }   // back as it was
             return text;
         }
 

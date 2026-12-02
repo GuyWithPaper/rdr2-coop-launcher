@@ -331,6 +331,13 @@ namespace CoopLauncher
         static int Main(string[] args)
         {
             if (args.Length == 6 && args[0] == "--setup") return Setup.Elevated(args);   // the copy started with administrator rights (Setup.StartElevated)
+            if (args.Length == 1 && args[0] == "--uninstall")   // what Windows' list of apps runs (Installed.cs)
+            {
+                if (MessageBox.Show("Remove the RDR2 Co-op Launcher from this PC?\n\nThe game and the co-op mod stay as they are.", Installed.Name,
+                                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return 1;
+                Installed.Uninstall();
+                return 0;
+            }
             if (args.Length == 1 && args[0] == "--update-only")   // update and leave, no window: 0 = updated, 1 = nothing newer, 2 = failed
             {
                 Updater.CleanUp();

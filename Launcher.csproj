@@ -13,7 +13,7 @@
     <LangVersion>7.3</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- The launcher's version: release.ps1 publishes it, Updater.cs compares it with the newest release. -->
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Product>RDR2 Co-op Launcher</Product>
     <AssemblyTitle>RDR2 Co-op Launcher</AssemblyTitle>
     <Company>RDR2 Co-op Launcher</Company>

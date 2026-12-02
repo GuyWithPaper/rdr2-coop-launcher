@@ -4,6 +4,10 @@ A small Windows launcher for the unofficial [RDR2 Co-op](https://github.com/BigC
 
 One window: type your name, choose Host or Join, enter the password, press Play.
 
+## Install
+
+Download `RDR2CoopLauncherSetup.exe` from the [newest release](https://github.com/GuyWithPaper/rdr2-coop-launcher/releases/latest) and run it. It installs for your Windows account only (no administrator rights), adds Start menu and desktop shortcuts, and opens the launcher. Windows may warn that the publisher is unknown, because the file isn't signed: choose "More info", then "Run anyway". To remove it, use Windows' Installed apps list; the game and the mod are left alone.
+
 ## What it does for you
 
 - Finds Red Dead Redemption 2 in Steam, Rockstar Games Launcher and Epic installs.
@@ -43,6 +47,7 @@ After changing `Assets\icon.png`, remake the exe icon with `python make_art.py` 
 | `Setup.cs` | Installing ScriptHookRDR2 and the mod, permissions, firewall |
 | `Auto.cs` | Finding a co-op game on the home network |
 | `Updater.cs`, `release.ps1` | The launcher's own updates, and publishing one |
+| `Installed.cs`, `installer/` | Installing and uninstalling the launcher, and the installer exe |
 | `vendor/` | `Ini.cs` and `UpdateCheck.cs`, copied unchanged from the mod (`src/Net/`) |
 | `Assets/` | Panel art, icon, icon set, and Oswald SemiBold |
 

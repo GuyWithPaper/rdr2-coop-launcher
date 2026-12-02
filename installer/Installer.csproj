@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The launcher's installer: RDR2CoopLauncherSetup.exe, with the launcher's exe inside it.
+       Build the launcher first, then:
+       dotnet build installer/Installer.csproj -c Release -p:LauncherExe=<path to RDR2CoopLauncher.exe>
+       (release.ps1 does both). -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>RDR2CoopLauncherSetup</AssemblyName>
+    <RootNamespace>CoopLauncher</RootNamespace>
+    <ApplicationIcon>..\Assets\app.ico</ApplicationIcon>
+    <!-- Says "run as the user": without it Windows sees "Setup" in the name and asks for administrator rights. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <LangVersion>7.3</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Version>1.0.0</Version>
+    <Product>RDR2 Co-op Launcher Setup</Product>
+    <AssemblyTitle>RDR2 Co-op Launcher Setup</AssemblyTitle>
+    <Company>RDR2 Co-op Launcher</Company>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DebugType>none</DebugType>
+    <LauncherExe Condition="'$(LauncherExe)' == ''">..\bin\Release\net48\RDR2CoopLauncher.exe</LauncherExe>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Installer.cs;..\Installed.cs" />
+    <EmbeddedResource Include="$(LauncherExe)" LogicalName="RDR2CoopLauncher.exe" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+  <Target Name="NeedsLauncher" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(LauncherExe)')" Text="Build the launcher first: $(LauncherExe) isn't there." />
+  </Target>
+</Project>
